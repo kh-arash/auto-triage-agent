@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      APP_NAME: auto-triage-agent
+      APP_ENV: test
+      LOG_LEVEL: INFO
+      LLM_PROVIDER: openai
+      OPENAI_API_KEY: test-key
+      OPENAI_MODEL: gpt-4o-mini
+      OPENAI_TEMPERATURE: 0
+      TOOL_PROVIDER: local
+      DATABASE_URL: sqlite+aiosqlite:///./data/app.db
+      LANGGRAPH_CHECKPOINT_DB: ./data/langgraph_checkpoints.db
+      GITHUB_ENABLED: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create data directory
+        run: mkdir -p data
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Run tests
+        run: pytest
